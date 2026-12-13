@@ -228,6 +228,20 @@ fn names(j: &Json, key: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// `j` without its `@odata.etag` annotations.
+fn untagged(j: &Json) -> Json {
+    match j {
+        Json::Object(m) => Json::Object(
+            m.iter()
+                .filter(|(k, _)| *k != "@odata.etag")
+                .map(|(k, v)| (k.clone(), untagged(v)))
+                .collect(),
+        ),
+        Json::Array(a) => Json::Array(a.iter().map(untagged).collect()),
+        j => j.clone(),
+    }
+}
+
 #[test]
 fn odata() {
     let h = Http {
@@ -270,7 +284,7 @@ fn odata() {
         "{xml}"
     );
     assert!(
-        xml.contains("<Property Name=\"Born\" Type=\"Edm.Date\"/>"),
+        xml.contains("<Property Name=\"Born\" Type=\"Edm.Date\"><Annotation Term=\"com.filemaker.odata.FieldID\""),
         "{xml}"
     );
     assert!(
@@ -299,7 +313,7 @@ fn odata() {
     let j = h.get("/Contacts?$orderby=Age%20desc&$top=2&$skip=1&$count=true&$select=Name,ROWID");
     assert_eq!(j["@odata.count"], json!(3));
     assert_eq!(
-        j["value"],
+        untagged(&j["value"]),
         json!([{"Name": "Alan", "ROWID": 3}, {"Name": "Ada", "ROWID": 1}])
     );
     let (_, _, out) = h.raw(
@@ -336,7 +350,7 @@ fn odata() {
     assert_eq!(names(&j, "Code"), ["A2", "A1"]);
     let j = h.get("/Contacts?$filter=Name%20eq%20'Ada'&$expand=Orders($select=Item;$filter=Item%20ne%20'Notes')&$select=Name");
     assert_eq!(
-        j["value"],
+        untagged(&j["value"]),
         json!([{"Name": "Ada", "Orders": [{"Item": "Engine"}]}])
     );
     let (s, _) = h.json("GET", &format!("{DB}/Contacts(9)"), None);
@@ -720,4 +734,117 @@ fn odata_leftovers() {
         b"",
     );
     assert_eq!(s, 404);
+}
+
+/// API-02 rest: arithmetic and date functions, nested lambdas, `$search`,
+/// FileMaker annotations in `$metadata`, ETags.
+#[test]
+fn odata_filter_search_etags() {
+    let h = Http {
+        addr: serve(fixture("odata_rest")),
+    };
+
+    // Arithmetic and functions in `$filter`.
+    let j = h.get("/Contacts?$filter=Age%20add%204%20eq%2040");
+    assert_eq!(names(&j, "Name"), ["Ada"]);
+    let j = h.get("/Contacts?$filter=Age%20mod%202%20eq%201%20and%20indexof(Name,'l')%20eq%201");
+    assert_eq!(names(&j, "Name"), ["Alan"]);
+    let j = h.get(
+        "/Contacts?$filter=year(now())%20gt%202000%20and%20concat(Name,City)%20eq%20'AdaLondon'",
+    );
+    assert_eq!(names(&j, "Name"), ["Ada"]);
+
+    // Nested lambdas: contacts with an order whose contact is called Ada.
+    let j = h.get(
+        "/Contacts?$filter=Orders/any(o:o/Contacts/any(c:c/Name%20eq%20'Ada'%20and%20o/Item%20eq%20'Notes'))",
+    );
+    assert_eq!(names(&j, "Name"), ["Ada"]);
+
+    // $search: any field, case ignored; NOT, OR.
+    let j = h.get("/Contacts?$search=london");
+    assert_eq!(names(&j, "Name"), ["Ada"]);
+    let j = h.get("/Contacts?$search=ada%20OR%20grace&$count=true");
+    assert_eq!(j["@odata.count"], json!(2));
+    let j = h.get("/Contacts?$search=NOT%20a");
+    assert!(names(&j, "Name").is_empty(), "{j}");
+    let (s, _) = h.json("GET", &format!("{DB}/Contacts?$search=(ada"), None);
+    assert_eq!(s, 400);
+
+    // FileMaker annotations.
+    let (_, _, out) = h.raw(
+        "GET",
+        &format!("{DB}/$metadata"),
+        &[("Authorization", OD)],
+        b"",
+    );
+    let xml = String::from_utf8_lossy(&out);
+    assert!(
+        xml.contains("<Annotation Term=\"com.filemaker.odata.TableID\" String=\"FMTID:"),
+        "{xml}"
+    );
+    assert!(
+        xml.contains("Org.OData.Core.V1.OptimisticConcurrency"),
+        "{xml}"
+    );
+    let j = h.get("/$metadata?$format=json");
+    let code = &j["Test"]["Orders"]["Code"];
+    assert!(
+        code["@com.filemaker.odata.FieldID"]
+            .as_str()
+            .unwrap_or("")
+            .starts_with("FMFID:"),
+        "{j}"
+    );
+    assert_eq!(
+        j["Test"]["Orders"]["@com.filemaker.odata.BestRowID"],
+        "ROWID"
+    );
+    assert_eq!(
+        j["Test"]["Test"]["Orders"]["@Org.OData.Core.V1.OptimisticConcurrency"],
+        json!(["ROWMODID"])
+    );
+
+    // ETags: `@odata.etag` and `ETag`, If-None-Match, If-Match.
+    let path = format!("{DB}/Orders('A1')");
+    let (s, hs, out) = h.raw("GET", &path, &[("Authorization", OD)], b"");
+    assert_eq!(s, 200);
+    let j: Json = ok(serde_json::from_slice(&out));
+    let tag = j["@odata.etag"].as_str().unwrap_or("").to_string();
+    assert!(tag.starts_with("W/\""), "{j}");
+    assert!(hs.contains(&format!("ETag: {tag}")), "{hs}");
+    assert!(h.get("/Orders")["value"][0]["@odata.etag"].is_string());
+    let (s, _, out) = h.raw(
+        "GET",
+        &path,
+        &[("Authorization", OD), ("If-None-Match", &tag)],
+        b"",
+    );
+    assert_eq!((s, out.len()), (304, 0));
+    let (s, _, _) = h.raw(
+        "GET",
+        &path,
+        &[("Authorization", OD), ("If-None-Match", "W/\"999\"")],
+        b"",
+    );
+    assert_eq!(s, 200);
+    fn json_h(m: &str) -> [(&str, &str); 3] {
+        [
+            ("Authorization", OD),
+            ("Content-Type", "application/json"),
+            ("If-Match", m),
+        ]
+    }
+    let (s, _, out) = h.raw("PATCH", &path, &json_h("W/\"999\""), b"{\"Item\":\"x\"}");
+    assert_eq!(s, 412, "{}", String::from_utf8_lossy(&out));
+    assert_eq!(h.get("/Orders('A1')")["Item"], "Engine");
+    let (s, _, _) = h.raw("PATCH", &path, &json_h(&tag), b"{\"Item\":\"Motor\"}");
+    assert_eq!(s, 204);
+    let j = h.get("/Orders('A1')");
+    assert_eq!(j["Item"], "Motor");
+    assert_ne!(j["@odata.etag"].as_str(), Some(tag.as_str()), "{j}");
+    // The old tag no longer matches; `*` does.
+    let (s, _, _) = h.raw("DELETE", &path, &json_h(&tag), b"");
+    assert_eq!(s, 412);
+    let (s, _, _) = h.raw("DELETE", &path, &json_h("*"), b"");
+    assert_eq!(s, 204);
 }
