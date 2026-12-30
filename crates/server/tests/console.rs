@@ -279,6 +279,11 @@ fn console_page_and_one_action() {
     ] {
         assert!(js.contains(used), "script uses {used}");
     }
+    // Lists of children nest (the weekdays inside a form's time fields).
+    assert!(
+        !js.contains(".flat()"),
+        "children are flattened at every depth"
+    );
     // What the page needs for the keyboard and a screen reader, the
     // password of an encrypted file, local dates; no UTC date.
     for used in [

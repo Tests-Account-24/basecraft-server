@@ -24,7 +24,7 @@ function el(tag, attrs, ...kids) {
     else if (v === true) e.setAttribute(k, "");
     else if (v !== false && v != null) e.setAttribute(k, v);
   }
-  for (const k of kids.flat()) e.append(k instanceof Node ? k : String(k ?? ""));
+  for (const k of kids.flat(Infinity)) e.append(k instanceof Node ? k : String(k ?? ""));
   return e;
 }
 
@@ -200,7 +200,7 @@ function fill(id, ...kids) {
   const inside = a && s.contains(a);
   if (inside && a.form && !asked) return;
   const next = document.createDocumentFragment();
-  next.append(...kids.flat());
+  next.append(...kids.flat(Infinity));
   for (const old of s.querySelectorAll("form[data-dirty]")) {
     const same = [...next.querySelectorAll("form")].find((f) => f.dataset.form === old.dataset.form);
     if (same) same.replaceWith(old);
