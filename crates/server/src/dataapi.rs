@@ -1159,31 +1159,13 @@ fn record_id(db: &Database, table: u32, r: usize) -> (u32, u32) {
 /// A portal's rows for record `r`: the related records (of table `pt`)
 /// through the portal's filter, in its sort, as FileMaker Pro shows them.
 fn portal_rows(db: &Database, portal: &Portal, pt: u32, home: u32, r: usize) -> Vec<usize> {
-    use engine::fmfind::sort::Order;
     let mut v = db.related(home, r, portal.to);
     v.retain(|&x| viewable(db, pt, x));
     if let Some(f) = &portal.filter {
         v.retain(|&x| db.eval_tokens(f, pt, portal.to, Some(x)).truth());
     }
     if !portal.sort.is_empty() {
-        let keys: Vec<_> = portal
-            .sort
-            .iter()
-            .map(|k| {
-                let key = if k.to == portal.to {
-                    k.field
-                } else {
-                    engine::related_key(k.to, k.field)
-                };
-                let o = if k.descending {
-                    Order::Descending
-                } else {
-                    Order::Ascending
-                };
-                (key, o)
-            })
-            .collect();
-        engine::sort_from(db, portal.to, &mut v, &keys);
+        engine::sort_stored(db, portal.to, &mut v, &portal.sort, false);
     }
     v
 }
@@ -1343,7 +1325,7 @@ impl<'p> Scripts<'p> {
             }
         };
         let mut w = Window::new(db, sh.id);
-        w.found = found.to_vec();
+        w.found = found.to_vec().into();
         w.current = 0;
         let (o, w) = scripts::perform(db, eng, w, id, &param)?;
         let result = o.result.to_text();
@@ -1373,7 +1355,7 @@ impl<'p> Scripts<'p> {
             .map(|&r| record_id(db, sh.table, r).0)
             .collect();
         match self.run(db, file, slot, sh, found)? {
-            Some(w) if w.layout == sh.id => *found = w.found,
+            Some(w) if w.layout == sh.id => *found = w.found.to_vec(),
             Some(_) => {
                 let at: HashMap<u32, usize> = db
                     .table(sh.table)
@@ -1543,7 +1525,7 @@ fn page(
         }
     }
     if !keys.is_empty() {
-        engine::sort_from(db, sh.home, &mut found, &keys);
+        engine::sort_from(db, sh.home, &mut found, &keys, false);
     }
     scripts.run_on(db, file, "", sh, &mut found)?;
     // After the scripts, which may change the found set and the records.
@@ -1702,7 +1684,7 @@ fn new_related(
         let next = match db.related(at, x, b).first() {
             Some(&y) if !last => y,
             _ => {
-                let y = db.new_related_record(at, x, b);
+                let y = db.new_related_record(at, x, b, true);
                 denied(db)?;
                 let y = y.ok_or(RECORD_MISSING)?;
                 if !last {
@@ -2510,7 +2492,9 @@ fn call(cfg: &Config, req: &Req, token: &str, s: &Session, rest: &[&str], p: &Js
             let id = script_id(db, &eng, name)?;
             let param = p.get("script.param").map(text).unwrap_or_default();
             let mut w = Window::new(db, sh.id);
-            w.found = (0..db.table(sh.table).map_or(0, |t| t.records.len())).collect();
+            w.found = (0..db.table(sh.table).map_or(0, |t| t.records.len()))
+                .collect::<Vec<_>>()
+                .into();
             w.current = 0;
             let (o, _) = scripts::perform(db, &mut eng, w, id, &param)?;
             let mut out = json!({"scriptError": o.last_error.to_string()});

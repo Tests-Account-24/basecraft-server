@@ -58,7 +58,10 @@ impl Mentions {
         let tos: BTreeMap<u32, (u32, u32)> = fmp12::graph::table_occurrences(&st.file)
             .map_err(|x| e(&x))?
             .into_iter()
-            .map(|t| (t.id, (t.source(), t.base_table)))
+            .map(|t| {
+                let table = fmp12::graph::native_id(t.base_table);
+                (t.id, (t.source(), table))
+            })
             .collect();
         let mut add = |to: u32, field: u32| match tos.get(&to) {
             Some((0, t)) => {

@@ -977,10 +977,8 @@ fn two_hop_creation_and_prohibitmode() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// [`with_orders`] plus a repeating field Contacts::Tags (3 repetitions;
-/// BaseCraft's layout writer keeps only the first shown, the count of
-/// repetitions shown is covered by `dataapi::tests::repetitions_shown`)
-/// and Third, its third repetition, the portal sorted by Item descending and
+/// [`with_orders`] plus a repeating field Contacts::Tags (3 repetitions,
+/// all shown) and Third, its third repetition, the portal sorted by Item descending and
 /// filtered on `Orders::Item <> "Ink"`, and two value lists of Orders
 /// (ContactId with Item: both fields, and the second field only) on the
 /// Born field and on the portal's Item field.
@@ -1028,11 +1026,11 @@ fn with_layout_extras(file: fmp12::File) -> fmp12::File {
     for o in &mut l.objects {
         if o.portal.is_some() {
             o.portal_flags |= portal_flags::SORT | portal_flags::FILTER;
-            o.portal_sort = vec![fmp12::graph::SortKey {
-                to: oto,
-                field: item,
-                descending: true,
-            }];
+            o.portal_sort = vec![fmp12::graph::SortKey::new(
+                oto,
+                item,
+                fmp12::scripts::SortOrder::Descending,
+            )];
             o.portal_filter = Some(filter.clone());
         } else if let Some((_, f, _)) = o.field {
             if o.parent.is_some() && f == u64::from(item) {
@@ -1114,7 +1112,7 @@ fn repetitions_portal_setup_value_lists_session_limit() {
     let fd = &j["response"]["data"][0]["fieldData"];
     assert_eq!(
         (&fd["Tags"], &fd["Tags(2)"], &fd["Third"]),
-        (&json!("a"), &json!(null), &json!("c")),
+        (&json!("a"), &json!(""), &json!("c")),
         "{j}"
     );
     // The portal: Ink filtered out, the rest by Item descending.
@@ -1164,7 +1162,7 @@ fn repetitions_portal_setup_value_lists_session_limit() {
             &meta["repetitionEnd"],
             &meta["maxRepeat"]
         ),
-        (&json!(1), &json!(1), &json!(3)),
+        (&json!(1), &json!(3), &json!(3)),
         "{j}"
     );
     let list = |name: &str| {

@@ -260,8 +260,8 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "cal01"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "cal02",
  "cal15",
@@ -273,21 +273,21 @@ dependencies = [
 
 [[package]]
 name = "cal02"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 
 [[package]]
 name = "cal15"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "fmlocale",
 ]
 
 [[package]]
 name = "calc"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "aes",
  "aes-gcm",
@@ -545,8 +545,8 @@ dependencies = [
 
 [[package]]
 name = "engine"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "cal01",
  "cal15",
@@ -614,13 +614,13 @@ dependencies = [
 
 [[package]]
 name = "fmcollate"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 
 [[package]]
 name = "fmfind"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "cal02",
  "cal15",
@@ -630,8 +630,8 @@ dependencies = [
 
 [[package]]
 name = "fmformula"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "cal01",
  "cal02",
@@ -642,13 +642,13 @@ dependencies = [
 
 [[package]]
 name = "fmlocale"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 
 [[package]]
 name = "fmp12"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "cal01",
  "fmcollate",
@@ -661,8 +661,8 @@ dependencies = [
 
 [[package]]
 name = "fmstore"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "aes",
  "cal01",
@@ -1466,8 +1466,8 @@ dependencies = [
 
 [[package]]
 name = "print"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "calc",
  "engine",
@@ -1665,8 +1665,8 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "remote"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "calc",
  "engine",
@@ -1831,8 +1831,8 @@ dependencies = [
 
 [[package]]
 name = "script"
-version = "0.1.0"
-source = "git+https://github.com/ripleyXLR8/basecraft?rev=70d848ba70ec205504aec48a9ccb2640c0a5e0c4#70d848ba70ec205504aec48a9ccb2640c0a5e0c4"
+version = "0.1.4"
+source = "git+https://github.com/ripleyXLR8/basecraft?rev=3b144c770d039d38d5187fa77bb5108b9e872d8e#3b144c770d039d38d5187fa77bb5108b9e872d8e"
 dependencies = [
  "cal01",
  "calc",

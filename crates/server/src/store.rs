@@ -458,6 +458,15 @@ impl Store {
             .remove(&field)
     }
 
+    /// The file's own formats, in which its index keys are read: English
+    /// (US) for a file that stores none.
+    pub fn index_locale(&self) -> &'static fmlocale::LocaleElements {
+        use fmstore::locale_data::{keep, read};
+        let us = fmlocale::en_us();
+        let own = read(self.file.bytes()).ok().flatten();
+        own.and_then(|d| keep(d.apply(us))).unwrap_or(us)
+    }
+
     /// The file's number and date formats, for reading stored values.
     pub fn number_locale(&self) -> cal02::Locale {
         let loc = fmp12::schema::locale(&self.file);
@@ -487,9 +496,9 @@ impl Store {
         let Some((ty, lang, values)) = self.values(table, field) else {
             return idx;
         };
-        let loc = self.number_locale();
+        let loc = self.index_locale();
         for (id, text) in values {
-            for k in index_keys(&text, ty, lang, &loc) {
+            for k in index_keys(&text, ty, lang, loc) {
                 idx.entry(k).or_default().insert(id);
             }
         }
@@ -1283,7 +1292,7 @@ pub fn index_keys(
     text: &str,
     ty: fmp12::schema::DataType,
     lang: fmstore::index::Lang,
-    loc: &cal02::Locale,
+    loc: &'static fmlocale::LocaleElements,
 ) -> Vec<(u8, Vec<u8>)> {
     use fmp12::schema::DataType as D;
     use fmstore::fields::DataType as T;

@@ -425,7 +425,7 @@ fn value_list(st: &Seen, step: &BTreeMap<u32, Vec<u8>>) -> Option<Vec<Row>> {
         (Some(t), Some(f)) => Some(st.values(&fmp12::save::path_elem(t), f)?),
         _ => None,
     };
-    let loc = st.number_locale();
+    let loc = st.index_locale();
     let mut rows: BTreeMap<Vec<u8>, Row> = BTreeMap::new();
     for (&record, text) in &values {
         let lines: Vec<&str> = if ty == fmp12::schema::DataType::Text {
@@ -434,7 +434,7 @@ fn value_list(st: &Seen, step: &BTreeMap<u32, Vec<u8>>) -> Option<Vec<Row>> {
             vec![text.as_str()]
         };
         for line in lines {
-            for (_, key) in store::index_keys(line, ty, lang, &loc)
+            for (_, key) in store::index_keys(line, ty, lang, loc)
                 .into_iter()
                 .filter(|(sub, k)| *sub == 0 && *k != EMPTY)
             {
@@ -1202,14 +1202,8 @@ mod tests {
         let s = crate::calc::sample::build("find");
         let mut st = Store::open(&s.path).unwrap_or_else(|e| panic!("{e}"));
         // Len = Length ( Name ) is 5: the host evaluates the formula.
-        let five = fmstore::index::typed_keys(
-            "5",
-            fmstore::fields::DataType::Number,
-            &cal02::Locale {
-                decimal: '.',
-                month_first: true,
-            },
-        );
+        let five =
+            fmstore::index::typed_keys("5", fmstore::fields::DataType::Number, fmlocale::en_us());
         let mut b = head(0, s.table, s.len);
         b.extend([five[0].len() as u8 + 1, five[0].len() as u8]);
         b.extend(&five[0]);

@@ -3453,7 +3453,7 @@ fn sort(db: &Database, set: &Set, rows: &mut [usize], keys: &[(String, bool)]) -
         fields.push((f, o));
     }
     if !fields.is_empty() {
-        engine::sort_from(db, set.to, rows, &fields);
+        engine::sort_from(db, set.to, rows, &fields, false);
     }
     Ok(())
 }
@@ -3527,7 +3527,9 @@ fn run_script(cfg: &Config, s: &Session, name: &str, req_body: &[u8]) -> R<Reply
             .map(|l| (l.id, (l.table_occurrence & 0xFFF) as u32))
             .ok_or(UNSUPPORTED)?;
         let mut w = Window::new(db, l.0);
-        w.found = (0..db.table_of(l.1).map_or(0, |t| t.records.len())).collect();
+        w.found = (0..db.table_of(l.1).map_or(0, |t| t.records.len()))
+            .collect::<Vec<_>>()
+            .into();
         w.current = 0;
         let (o, _) = scripts::perform(db, &mut eng, w, id, &param)?;
         let mut res = json!({"code": o.last_error});
@@ -3717,7 +3719,7 @@ fn schema(
                 if busy(t) {
                     return Err(RECORD_IN_USE);
                 }
-                ed.delete_table(t).map_err(edit_error)?;
+                ed.delete_table(t, true).map_err(edit_error)?;
                 Ok((t, Vec::new()))
             })?;
             (body(204, "text/plain", Vec::new()), t)
