@@ -8,20 +8,20 @@ repository.workspace = true
 [dependencies]
 basecraft-wire = { path = "../wire" }
 # BaseCraft's .fmp12 reader and writer (MIT), pinned.
-fmp12 = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
-fmstore = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
+fmp12 = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
+fmstore = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
 # Number and date parsing for index keys (MIT), same pin; fmstore uses it.
-cal02 = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
+cal02 = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
 # Formula decoding and evaluation for calculation fields (MIT), same pin.
-fmformula = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
-cal01 = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
-cal15 = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
-fmlocale = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
+fmformula = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
+cal01 = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
+cal15 = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
+fmlocale = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
 # The script engine and the in-memory database it runs on (MIT), same pin:
 # Perform Script on Server (HOST-04).
-script = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
-engine = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
-calc = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
+script = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
+engine = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
+calc = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
 # Data API JSON (API-01); already used by BaseCraft's crates.
 serde_json = "1.0.154"
 hmac = "0.13.0"
@@ -44,7 +44,7 @@ webpki-roots = "1.0.12"
 [dev-dependencies]
 # BaseCraft's Data API client (File › Open Remote), same pin: tested
 # against the Data API (API-01).
-remote = { git = "https://github.com/ripleyXLR8/basecraft", rev = "3b144c770d039d38d5187fa77bb5108b9e872d8e" }
+remote = { git = "https://github.com/ripleyXLR8/basecraft", rev = "ede162244b234787df96a19ff04c40f5b7c7a8d0" }
 
 [lints]
 workspace = true

@@ -3637,7 +3637,9 @@ fn edit_error(e: fmp12::schema_edit::EditError) -> u32 {
     match e {
         EditError::NotFound(_) => FIELD_MISSING,
         // "Name already exists" / not valid.
-        EditError::Exists(_) | EditError::Invalid(_) | EditError::Calc(_) => BAD_PARAMETER,
+        EditError::Exists(_) | EditError::Invalid(_) | EditError::Calc(_) | EditError::Cycle => {
+            BAD_PARAMETER
+        }
         EditError::File(_) => UNSUPPORTED,
     }
 }

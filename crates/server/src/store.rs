@@ -1019,7 +1019,7 @@ impl Store {
         let layout = fmstore::update::Layout::default();
         fmstore::update::apply(&mut out, &ch, layout).map_err(|x| e(&x))?;
         for (t, recs) in edited {
-            fmstore::index::update_indexes(&mut out, t, &recs, layout)
+            fmstore::index::update_indexes(&mut out, b, t, &recs, layout)
                 .map_err(|x| format!("index of table {t}: {x:?}"))?;
         }
         Ok(out)
